@@ -1,0 +1,16 @@
+# Cloudflare Worker — FinanceData AI News 구독 API
+# 시크릿은 여기에 쓰지 않습니다. 아래 명령으로 등록하세요:
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put RESEND_AUDIENCE_ID
+
+name = "ai-news-subscribe"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# 구독 폼을 허용할 사이트 출처 (CORS)
+ALLOWED_ORIGIN = "https://ai-news.financedata.kr"
+
+# (선택) 커스텀 도메인으로 Worker를 붙이려면 아래 주석을 풀고 도메인 소유를 확인하세요.
+# routes = [{ pattern = "subscribe.ai-news.financedata.kr", custom_domain = true }]
