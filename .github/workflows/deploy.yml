@@ -1,0 +1,58 @@
+name: Deploy site (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build static site
+        env:
+          # Settings → Secrets and variables → Actions → Variables 에 등록 (없으면 플레이스홀더로 빌드)
+          WORKER_ENDPOINT: ${{ vars.WORKER_ENDPOINT }}
+        run: python3 scripts/build.py
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # Pages 소스가 아직 꺼져 있어도 이 워크플로가 'GitHub Actions' 소스로 켜도록 한다
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
