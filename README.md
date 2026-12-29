@@ -107,7 +107,7 @@ python3 scripts/send_resend.py --file posts/2026-12-29-001.md --mode preview
 - `send_resend.py`는 기본이 `preview`이고, `--dry-run`으로도 강제할 수 있습니다.
   `--mode draft`·`send`는 `RESEND_API_KEY`, `RESEND_AUDIENCE_ID`, `SENDER_EMAIL` 환경변수가
   모두 있을 때만 Resend를 호출합니다. `send`는 `--confirm-send`까지 있어야 실행됩니다.
-- 발신 주소 예: `이승준 · FinanceData <plusjune@financedata.kr>` (Resend에 루트 도메인
+- 발신 주소 예: `FinanceData <plusjune@financedata.kr>` (Resend에 루트 도메인
   `financedata.kr` 인증 필요 — `docs/SETUP_CHECKLIST.md` 2단계).
 
 ## 문서

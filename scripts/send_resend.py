@@ -14,7 +14,7 @@
 환경변수:
   RESEND_API_KEY       Resend API 키 (Secret)
   RESEND_AUDIENCE_ID   Resend Segment ID (2025-11에 Audience → Segment로 개칭, 같은 ID)
-  SENDER_EMAIL         예: 이승준 · FinanceData <plusjune@financedata.kr>
+  SENDER_EMAIL         예: FinanceData <plusjune@financedata.kr>
 
 예:
   python3 scripts/send_resend.py --file posts/2026-12-29-001.md

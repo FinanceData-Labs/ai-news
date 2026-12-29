@@ -47,7 +47,7 @@ GitHub 리포지토리 화면에서:
 
 ## 2단계 — Resend에 루트 도메인 `financedata.kr` 인증 (발신: `plusjune@financedata.kr`)
 
-발신 주소는 **`이승준 · FinanceData <plusjune@financedata.kr>`** 입니다. 그래서 Resend에는
+발신 주소는 **`FinanceData <plusjune@financedata.kr>`** 입니다. 그래서 Resend에는
 사이트 주소(`ai-news.financedata.kr`)가 아니라 **루트 도메인 `financedata.kr`**을 등록합니다.
 
 1. **도메인 추가** — Resend 대시보드 → *Domains* → **Add Domain** → `financedata.kr` → 리전 선택.
@@ -97,7 +97,7 @@ npx wrangler deploy
 | --- | --- | --- |
 | **Secrets** | `RESEND_API_KEY` | Resend API 키 `re_…` |
 | **Secrets** | `RESEND_AUDIENCE_ID` | Resend Segment ID |
-| **Secrets** | `SENDER_EMAIL` | `이승준 · FinanceData <plusjune@financedata.kr>` |
+| **Secrets** | `SENDER_EMAIL` | `FinanceData <plusjune@financedata.kr>` |
 | **Variables** | `WORKER_ENDPOINT` | `https://ai-news-subscribe.<your-subdomain>.workers.dev/subscribe` |
 
 - `WORKER_ENDPOINT`를 넣은 뒤 Actions → *Deploy site (GitHub Pages)* → **Run workflow** 한 번 실행하면
