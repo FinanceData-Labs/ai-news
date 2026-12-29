@@ -1,0 +1,82 @@
+name: Send issue (manual)
+
+# 수동 승인 실행 전용 — workflow_dispatch 로만 동작합니다.
+#   preview : 이메일 HTML 요약본만 만들어 artifact로 올림 (Resend 호출 없음, 기본값)
+#   draft   : Resend Broadcasts에 초안 생성 (발송 안 됨)
+#   send    : 실제 전체 발송 (되돌릴 수 없음). preview/draft로 확인한 뒤에만 실행하세요.
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue_file:
+        description: "대상 호 파일 (posts/ 안의 경로)"
+        required: true
+        default: "posts/2026-12-29-001.md"
+        type: string
+      mode:
+        description: "preview = HTML 미리보기만 | draft = Resend 초안 | send = 실제 전체 발송"
+        required: true
+        default: "preview"
+        type: choice
+        options:
+          - preview
+          - draft
+          - send
+
+permissions:
+  contents: read
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Verify Resend secrets (draft/send only)
+        if: inputs.mode != 'preview'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_AUDIENCE_ID: ${{ secrets.RESEND_AUDIENCE_ID }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+        run: |
+          missing=""
+          [ -z "$RESEND_API_KEY" ] && missing="$missing RESEND_API_KEY"
+          [ -z "$RESEND_AUDIENCE_ID" ] && missing="$missing RESEND_AUDIENCE_ID"
+          [ -z "$SENDER_EMAIL" ] && missing="$missing SENDER_EMAIL"
+          if [ -n "$missing" ]; then
+            echo "::error::GitHub Secrets 누락:${missing} — docs/SETUP_CHECKLIST.md 의 3단계를 먼저 설정하세요."
+            exit 1
+          fi
+          echo "Resend secrets: OK"
+
+      - name: Generate email / call Resend
+        env:
+          ISSUE_FILE: ${{ inputs.issue_file }}
+          MODE: ${{ inputs.mode }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_AUDIENCE_ID: ${{ secrets.RESEND_AUDIENCE_ID }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+        run: |
+          if [ "$MODE" = "send" ]; then
+            python3 scripts/send_resend.py --file "$ISSUE_FILE" --mode send --confirm-send
+          else
+            python3 scripts/send_resend.py --file "$ISSUE_FILE" --mode "$MODE"
+          fi
+
+      - name: Upload email preview
+        if: always() && inputs.mode == 'preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: email-preview-${{ github.run_number }}
+          path: dist/emails/
+          if-no-files-found: warn
+          retention-days: 14
